@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora NBR 16261 - Ensaio de Alargamento</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #2563eb;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header .subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .header .standard {
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .card h2 {
+            color: #1e293b;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .mode-option {
+            flex: 1;
+        }
+
+        .mode-option input[type="radio"] {
+            display: none;
+        }
+
+        .mode-option label {
+            display: block;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .mode-option input[type="radio"]:checked + label {
+            border-color: #2563eb;
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .input-group .unit {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .results-section {
+            grid-column: 1 / -1;
+            margin-top: 20px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #2563eb;
+        }
+
+        .result-card.hidden {
+            display: none;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .result-header h3 {
+            color: #1e293b;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .result-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2563eb;
+            font-family: 'Courier New', monospace;
+        }
+
+        .calculation-details {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            color: #475569;
+        }
+
+        .evaluation-section {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #ef4444;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .status-approved {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .status-rejected {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .info-section {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .info-section h4 {
+            color: #1e40af;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .info-section p {
+            color: #1e40af;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .error-message {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .mode-selector {
+                flex-direction: column;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Calculadora NBR 16261</h1>
+            <div class="subtitle">Ensaio de Alargamento em Tubos de Aço</div>
+            <div class="standard">ABNT NBR 16261:2014</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Calculator Section -->
+            <div class="card">
+                <h2>Calculadora</h2>
+                
+                <!-- Mode Selector -->
+                <div class="mode-selector">
+                    <div class="mode-option">
+                        <input type="radio" id="mode-percentage" name="calculation-mode" value="percentage" checked>
+                        <label for="mode-percentage">Calcular Percentual</label>
+                    </div>
+                    <div class="mode-option">
+                        <input type="radio" id="mode-diameter" name="calculation-mode" value="diameter">
+                        <label for="mode-diameter">Calcular Diâmetro</label>
+                    </div>
+                </div>
+
+                <!-- Input Fields -->
+                <div id="percentage-inputs">
+                    <div class="input-group">
+                        <label for="initial-diameter-1">Diâmetro Inicial (Di)</label>
+                        <input type="number" id="initial-diameter-1" step="0.001" min="0.001" placeholder="Ex: 25.4">
+                        <div class="unit">mm</div>
+                    </div>
+                    <div class="input-group">
+                        <label for="final-diameter">Diâmetro Final (Df)</label>
+                        <input type="number" id="final-diameter" step="0.001" min="0.001" placeholder="Ex: 30.5">
+                        <div class="unit">mm</div>
+                    </div>
+                </div>
+
+                <div id="diameter-inputs" style="display: none;">
+                    <div class="input-group">
+                        <label for="initial-diameter-2">Diâmetro Inicial (Di)</label>
+                        <input type="number" id="initial-diameter-2" step="0.001" min="0.001" placeholder="Ex: 25.4">
+                        <div class="unit">mm</div>
+                    </div>
+                    <div class="input-group">
+                        <label for="target-percentage">Percentual de Alargamento Desejado</label>
+                        <input type="number" id="target-percentage" step="0.01" min="0.01" placeholder="Ex: 20">
+                        <div class="unit">%</div>
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="calculate()">Calcular</button>
+                    <button class="btn btn-secondary" onclick="clearForm()">Limpar</button>
+                </div>
+
+                <!-- Error Display -->
+                <div id="error-display" class="error-message" style="display: none;"></div>
+            </div>
+
+            <!-- Info Section -->
+            <div class="card">
+                <h2>Informações da Norma</h2>
+                <div class="info-section">
+                    <h4>Fórmula de Cálculo</h4>
+                    <p><strong>Alargamento (%) = ((Df - Di) / Di) × 100</strong></p>
+                    <p><strong>Df:</strong> Diâmetro final (após o alargamento)</p>
+                    <p><strong>Di:</strong> Diâmetro inicial do tubo</p>
+                </div>
+                
+                <div class="info-section">
+                    <h4>Condições do Ensaio</h4>
+                    <p>• Temperatura ambiente ou controlada (23°C ± 5°C)</p>
+                    <p>• Uso de mandril cônico</p>
+                    <p>• Inspeção visual para detectar fissuras</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section">
+            <div id="results-card" class="result-card hidden">
+                <div class="result-header">
+                    <h3 id="result-title">Resultado do Cálculo</h3>
+                    <div class="result-value" id="result-value">-</div>
+                </div>
+                
+                <div class="calculation-details" id="calculation-details">
+                    Aguardando cálculo...
+                </div>
+
+                <!-- Evaluation Section -->
+                <div class="evaluation-section">
+                    <h4>Avaliação do Ensaio</h4>
+                    
+                    <div class="input-group">
+                        <label for="required-percentage">Percentual Mínimo Exigido (opcional)</label>
+                        <input type="number" id="required-percentage" step="0.01" min="0" placeholder="Ex: 15">
+                        <div class="unit">%</div>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="has-cracks">
+                        <label for="has-cracks">Foram detectadas fissuras ou defeitos?</label>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="evaluateTest()">Avaliar Ensaio</button>
+                    
+                    <div id="evaluation-result" style="margin-top: 15px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mode switching
+        document.querySelectorAll('input[name="calculation-mode"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const percentageInputs = document.getElementById('percentage-inputs');
+                const diameterInputs = document.getElementById('diameter-inputs');
+                
+                if (this.value === 'percentage') {
+                    percentageInputs.style.display = 'block';
+                    diameterInputs.style.display = 'none';
+                } else {
+                    percentageInputs.style.display = 'none';
+                    diameterInputs.style.display = 'block';
+                }
+                
+                clearResults();
+            });
+        });
+
+        let currentResult = null;
+
+        function calculate() {
+            const mode = document.querySelector('input[name="calculation-mode"]:checked').value;
+            const errorDisplay = document.getElementById('error-display');
+            
+            // Clear previous errors
+            errorDisplay.style.display = 'none';
+            
+            let requestData = { mode: mode };
+            
+            try {
+                if (mode === 'percentage') {
+                    const initialDiameter = parseFloat(document.getElementById('initial-diameter-1').value);
+                    const finalDiameter = parseFloat(document.getElementById('final-diameter').value);
+                    
+                    if (!initialDiameter || !finalDiameter) {
+                        throw new Error('Por favor, preencha todos os campos obrigatórios.');
+                    }
+                    
+                    requestData.initial_diameter = initialDiameter;
+                    requestData.final_diameter = finalDiameter;
+                    
+                } else {
+                    const initialDiameter = parseFloat(document.getElementById('initial-diameter-2').value);
+                    const targetPercentage = parseFloat(document.getElementById('target-percentage').value);
+                    
+                    if (!initialDiameter || !targetPercentage) {
+                        throw new Error('Por favor, preencha todos os campos obrigatórios.');
+                    }
+                    
+                    requestData.initial_diameter = initialDiameter;
+                    requestData.target_percentage = targetPercentage;
+                }
+                
+                // Make API call
+                fetch('/api/calculate-enlargement', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+                    displayResults(data);
+                })
+                .catch(error => {
+                    showError(error.message);
+                });
+                
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        function displayResults(data) {
+            currentResult = data;
+            const resultsCard = document.getElementById('results-card');
+            const resultTitle = document.getElementById('result-title');
+            const resultValue = document.getElementById('result-value');
+            const calculationDetails = document.getElementById('calculation-details');
+            
+            resultsCard.classList.remove('hidden');
+            
+            if (data.mode === 'percentage') {
+                resultTitle.textContent = 'Percentual de Alargamento';
+                resultValue.textContent = data.enlargement_percentage + '%';
+            } else {
+                resultTitle.textContent = 'Diâmetro Final Necessário';
+                resultValue.textContent = data.final_diameter + ' mm';
+            }
+            
+            calculationDetails.textContent = data.calculation;
+            
+            // Clear previous evaluation
+            document.getElementById('evaluation-result').innerHTML = '';
+        }
+
+        function evaluateTest() {
+            if (!currentResult) {
+                showError('Execute um cálculo primeiro.');
+                return;
+            }
+            
+            const requiredPercentage = parseFloat(document.getElementById('required-percentage').value) || null;
+            const hasCracks = document.getElementById('has-cracks').checked;
+            
+            let enlargementPercentage;
+            if (currentResult.mode === 'percentage') {
+                enlargementPercentage = currentResult.enlargement_percentage;
+            } else {
+                // For diameter mode, we need to calculate the percentage
+                const initial = currentResult.initial_diameter;
+                const final = currentResult.final_diameter;
+                enlargementPercentage = ((final - initial) / initial) * 100;
+            }
+            
+            const requestData = {
+                enlargement_percentage: enlargementPercentage,
+                has_cracks: hasCracks,
+                required_percentage: requiredPercentage
+            };
+            
+            fetch('/api/evaluate-test', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                displayEvaluation(data);
+            })
+            .catch(error => {
+                showError(error.message);
+            });
+        }
+
+        function displayEvaluation(data) {
+            const evaluationResult = document.getElementById('evaluation-result');
+            
+            const statusClass = data.passed ? 'status-approved' : 'status-rejected';
+            const statusText = data.test_result;
+            
+            let html = `<div class="status-badge ${statusClass}">${statusText}</div>`;
+            
+            if (data.messages && data.messages.length > 0) {
+                html += '<div style="margin-top: 10px;">';
+                data.messages.forEach(message => {
+                    html += `<p style="margin: 5px 0; color: #374151;">${message}</p>`;
+                });
+                html += '</div>';
+            }
+            
+            evaluationResult.innerHTML = html;
+        }
+
+        function showError(message) {
+            const errorDisplay = document.getElementById('error-display');
+            errorDisplay.textContent = message;
+            errorDisplay.style.display = 'block';
+        }
+
+        function clearForm() {
+            // Clear all inputs
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                input.value = '';
+            });
+            document.getElementById('has-cracks').checked = false;
+            
+            clearResults();
+        }
+
+        function clearResults() {
+            document.getElementById('results-card').classList.add('hidden');
+            document.getElementById('error-display').style.display = 'none';
+            currentResult = null;
+        }
+
+        // Add enter key support for inputs
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    calculate();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
